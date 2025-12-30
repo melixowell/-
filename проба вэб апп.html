@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beauty Бронницы</title>
+
+<style>
+:root {
+  --bg: #f7f4ef;
+  --card: #ffffff;
+  --accent: #d6bfa6;
+  --accent-dark: #b89c7d;
+  --text: #2b2b2b;
+  --muted: #8a8a8a;
+  --radius: 20px;
+}
+
+* {
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+header {
+  padding: 18px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.container {
+  max-width: 480px;
+  margin: auto;
+  padding: 12px;
+}
+
+.nav {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.nav button {
+  flex: 1;
+  padding: 10px;
+  border-radius: 14px;
+  border: none;
+  background: #fff;
+  color: var(--text);
+}
+
+.nav button.active {
+  background: var(--accent);
+}
+
+.card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.06);
+  animation: fade .3s ease;
+}
+
+.card h3 {
+  margin: 0 0 6px 0;
+}
+
+.card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 6px;
+  background: var(--bg);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+button {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: none;
+  background: var(--accent-dark);
+  color: #fff;
+  font-size: 15px;
+}
+
+button.secondary {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid #ddd;
+}
+
+.review {
+  font-size: 13px;
+  margin-top: 6px;
+  color: var(--text);
+}
+
+.price {
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.pro {
+  background: linear-gradient(135deg, #e8d9c7, #f3ede5);
+  border-radius: 22px;
+  padding: 18px;
+}
+
+.pro h3 {
+  margin-top: 0;
+}
+
+@keyframes fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+</style>
+</head>
+
+<body>
+
+<header>✨ Beauty Бронницы</header>
+
+<div class="container">
+
+  <div class="nav">
+    <button class="active" onclick="renderSalons()">Салоны</button>
+    <button onclick="renderMasters()">Мастера</button>
+    <button onclick="renderPro()">PRO</button>
+  </div>
+
+  <div id="app"></div>
+</div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+
+const data = {
+  salons: [
+    {
+      id: 1,
+      name: "LILIA Beauty",
+      address: "ул. Ленина, 12",
+      masters: [
+        {
+          name: "Анна К.",
+          spec: "Маникюр / Педикюр",
+          price: 2200,
+          rating: 4.9,
+          reviews: ["Идеально!", "Очень аккуратно", "Люблю этот салон"]
+        },
+        {
+          name: "Екатерина",
+          spec: "Парикмахер",
+          price: 3500,
+          rating: 4.8,
+          reviews: ["Стрижка 🔥", "Профессионал"]
+        }
+      ]
+    },
+    {
+      id: 2,
+      name: "Glow Studio",
+      address: "Советская, 8",
+      masters: [
+        {
+          name: "Мария",
+          spec: "Брови и ресницы",
+          price: 1800,
+          rating: 5.0,
+          reviews: ["Идеальная форма", "Очень красиво"]
+        },
+        {
+          name: "Ольга",
+          spec: "Косметолог",
+          price: 4000,
+          rating: 4.9,
+          reviews: ["Кожа сияет", "Результат с первого раза"]
+        }
+      ]
+    }
+  ]
+};
+
+const app = document.getElementById("app");
+
+function renderSalons() {
+  app.innerHTML = "";
+  data.salons.forEach(s => {
+    const el = document.createElement("div");
+    el.className = "card";
+    el.innerHTML = `
+      <h3>${s.name}</h3>
+      <p>${s.address}</p>
+      <span class="badge">${s.masters.length} мастера</span>
+      <button onclick="openSalon(${s.id})">Открыть салон</button>
+    `;
+    app.appendChild(el);
+  });
+}
+
+function openSalon(id) {
+  const s = data.salons.find(x => x.id === id);
+  app.innerHTML = `
+    <div class="card">
+      <h3>${s.name}</h3>
+      <p>${s.address}</p>
+      <button class="secondary" onclick="renderSalons()">← Назад</button>
+    </div>
+  `;
+  s.masters.forEach(m => {
+    const el = document.createElement("div");
+    el.className = "card";
+    el.innerHTML = `
+      <h3>${m.name}</h3>
+      <p>${m.spec}</p>
+      <span class="badge">⭐ ${m.rating}</span>
+      <div class="price">от ${m.price} ₽</div>
+      ${m.reviews.slice(0,2).map(r => `<div class="review">“${r}”</div>`).join("")}
+      <button onclick="book()">Записаться</button>
+    `;
+    app.appendChild(el);
+  });
+}
+
+function renderMasters() {
+  app.innerHTML = "";
+  data.salons.forEach(s => {
+    s.masters.forEach(m => {
+      const el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = `
+        <h3>${m.name}</h3>
+        <p>${m.spec} · ${s.name}</p>
+        <span class="badge">⭐ ${m.rating}</span>
+        <div class="price">${m.price} ₽</div>
+        <button onclick="book()">Записаться</button>
+      `;
+      app.appendChild(el);
+    });
+  });
+}
+
+function renderPro() {
+  app.innerHTML = `
+    <div class="pro">
+      <h3>🌟 Beauty PRO</h3>
+      <p>Подписка для тех, кто хочет максимум выгоды</p>
+
+      <ul>
+        <li>💸 Скидка до 15% на услуги</li>
+        <li>🎁 Бонусы за каждую запись</li>
+        <li>⏰ Приоритетная запись</li>
+        <li>⭐ Эксклюзивные мастера</li>
+      </ul>
+
+      <div class="price">299 ₽ / месяц</div>
+      <button onclick="subscribe()">Оформить PRO</button>
+    </div>
+  `;
+}
+
+function book() {
+  if (tg) tg.showAlert("Запись успешно оформлена!");
+  else alert("Запись успешно оформлена!");
+}
+
+function subscribe() {
+  if (tg) tg.showAlert("PRO-подписка активирована 🎉");
+  else alert("PRO-подписка активирована");
+}
+
+renderSalons();
+</script>
+
+</body>
+</html>
